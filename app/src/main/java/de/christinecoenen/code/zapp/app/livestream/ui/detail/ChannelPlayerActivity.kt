@@ -2,7 +2,9 @@ package de.christinecoenen.code.zapp.app.livestream.ui.detail
 
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
@@ -10,8 +12,10 @@ import de.christinecoenen.code.zapp.R
 import de.christinecoenen.code.zapp.app.livestream.ui.ProgramInfoViewModel
 import de.christinecoenen.code.zapp.app.player.AbstractPlayerActivity
 import de.christinecoenen.code.zapp.app.player.VideoInfo
+import de.christinecoenen.code.zapp.app.settings.repository.SettingsRepository
 import de.christinecoenen.code.zapp.models.channels.ChannelModel
 import de.christinecoenen.code.zapp.utils.system.ShortcutHelper
+import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class ChannelPlayerActivity : AbstractPlayerActivity() {
@@ -32,6 +36,10 @@ class ChannelPlayerActivity : AbstractPlayerActivity() {
 
 	private val viewModel: ChannelPlayerActivityViewModel by viewModel()
 	private val programInfoViewModel: ProgramInfoViewModel by viewModel()
+	private val settingsRepository: SettingsRepository by inject()
+	private val audioManager by lazy {
+		getSystemService(Context.AUDIO_SERVICE) as AudioManager
+	}
 
 	override val shouldShowOverlay = true
 
@@ -42,6 +50,45 @@ class ChannelPlayerActivity : AbstractPlayerActivity() {
 		viewModel.previousChannelLiveData.observe(this, ::onPrevChannelLoaded)
 		viewModel.nextChannelLiveData.observe(this, ::onNextChannelLoaded)
 		programInfoViewModel.title.observe(this, ::onShowTitleChanged)
+	}
+
+	override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+		if (settingsRepository.tvMode &&
+			event.action == KeyEvent.ACTION_DOWN &&
+			event.repeatCount == 0
+		) {
+			when (event.keyCode) {
+				KeyEvent.KEYCODE_DPAD_LEFT -> {
+					viewModel.previousChannelLiveData.value?.let(::playChannel)
+					return true
+				}
+
+				KeyEvent.KEYCODE_DPAD_RIGHT -> {
+					viewModel.nextChannelLiveData.value?.let(::playChannel)
+					return true
+				}
+
+				KeyEvent.KEYCODE_DPAD_UP -> {
+					audioManager.adjustStreamVolume(
+						AudioManager.STREAM_MUSIC,
+						AudioManager.ADJUST_RAISE,
+						AudioManager.FLAG_SHOW_UI
+					)
+					return true
+				}
+
+				KeyEvent.KEYCODE_DPAD_DOWN -> {
+					audioManager.adjustStreamVolume(
+						AudioManager.STREAM_MUSIC,
+						AudioManager.ADJUST_LOWER,
+						AudioManager.FLAG_SHOW_UI
+					)
+					return true
+				}
+			}
+		}
+
+		return super.dispatchKeyEvent(event)
 	}
 
 	override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
@@ -77,6 +124,7 @@ class ChannelPlayerActivity : AbstractPlayerActivity() {
 		ShortcutHelper.reportShortcutUsageGuarded(this, channelId)
 
 		val channel = viewModel.setChannelId(channelId)
+		settingsRepository.lastPlayedChannelId = channelId
 		programInfoViewModel.setChannelId(channelId)
 
 		return VideoInfo.fromChannel(channel)
@@ -94,7 +142,7 @@ class ChannelPlayerActivity : AbstractPlayerActivity() {
 		}
 
 		binding.btnPrev.setOnClickListener {
-			startActivity(getStartIntent(this, channel.id))
+			playChannel(channel)
 		}
 	}
 
@@ -106,8 +154,12 @@ class ChannelPlayerActivity : AbstractPlayerActivity() {
 		}
 
 		binding.btnNext.setOnClickListener {
-			startActivity(getStartIntent(this, channel.id))
+			playChannel(channel)
 		}
+	}
+
+	private fun playChannel(channel: ChannelModel) {
+		startActivity(getStartIntent(this, channel.id))
 	}
 
 	private fun onShowTitleChanged(sshowTitle: String) {

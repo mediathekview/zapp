@@ -3,6 +3,12 @@
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	app:title="@string/activity_settings_title">
 
+	<SwitchPreferenceCompat
+		android:defaultValue="false"
+		android:key="@string/pref_key_tv_mode"
+		android:summary="@string/pref_tv_mode_summary"
+		android:title="@string/pref_tv_mode_title" />
+
 	<ListPreference
 		android:defaultValue="live"
 		android:entries="@array/available_tabs_names_tv"

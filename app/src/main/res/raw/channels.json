@@ -207,21 +207,5 @@
 		"stream_url": "https://mcdn.wdr.de/wdr/wdrfs/de/master.m3u8",
 		"logo_name": "channel_logo_wdr",
 		"color": "#00375A"
-	},
-	{
-		"id": "parlamentsfernsehen_1",
-		"name": "Parlaments\u00adfern\u00adsehen Kanal 1",
-		"stream_url": "https://cldf-hlsgw.r53.cdn.tv1.eu/1000153copo/hk1.m3u8",
-		"logo_name": "channel_logo_parlamentsfernsehen",
-		"subtitle": "Kanal 1",
-		"color": "#444444"
-	},
-	{
-		"id": "parlamentsfernsehen_2",
-		"name": "Parlaments\u00adfern\u00adsehen Kanal 2",
-		"stream_url": "https://cldf-hlsgw.r53.cdn.tv1.eu/1000153copo/hk2.m3u8",
-		"logo_name": "channel_logo_parlamentsfernsehen",
-		"subtitle": "Kanal 2",
-		"color": "#444444"
 	}
 ]

@@ -30,6 +30,12 @@ class JsonChannelListTest : AutoCloseKoinTest() {
 	}
 
 	@Test
+	fun unavailableParliamentChannelsAreNotListed() {
+		Assert.assertNull(channelList["parlamentsfernsehen_1"])
+		Assert.assertNull(channelList["parlamentsfernsehen_2"])
+	}
+
+	@Test
 	fun channelsValid() {
 		val ids: MutableSet<String> = HashSet()
 

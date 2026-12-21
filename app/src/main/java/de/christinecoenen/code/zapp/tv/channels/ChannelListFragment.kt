@@ -32,7 +32,11 @@ class ChannelListFragment : Fragment(), ListItemListener {
 	}
 
 	override fun onItemClick(channel: ChannelModel) {
-		val intent = PlayerActivity.getStartIntent(requireContext(), VideoInfo.fromChannel(channel))
+		val intent = PlayerActivity.getStartIntent(
+			requireContext(),
+			VideoInfo.fromChannel(channel),
+			channel.id
+		)
 		startActivity(intent)
 	}
 
