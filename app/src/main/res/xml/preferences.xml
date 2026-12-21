@@ -41,6 +41,12 @@
 		android:title="@string/pref_header_video_player">
 
 		<SwitchPreferenceCompat
+			android:defaultValue="false"
+			android:key="@string/pref_key_tv_mode"
+			android:summary="@string/pref_tv_mode_summary"
+			android:title="@string/pref_tv_mode_title" />
+
+		<SwitchPreferenceCompat
 			android:defaultValue="true"
 			android:key="@string/pref_key_detail_landscape"
 			android:summary="@string/pref_detail_landscape_summary"

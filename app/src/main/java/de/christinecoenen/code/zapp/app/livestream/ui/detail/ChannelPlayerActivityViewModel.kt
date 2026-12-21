@@ -20,15 +20,13 @@ class ChannelPlayerActivityViewModel(channelRepository: ChannelRepository) : Vie
 
 	val previousChannelLiveData = channelFlow
 		.map { channel ->
-			val index = channelList.indexOf(channel.id)
-			if (index <= 0) null else channelList[index - 1]
+			channelList.getAdjacentChannel(channel.id, -1)
 		}
 		.asLiveData(viewModelScope.coroutineContext)
 
 	val nextChannelLiveData = channelFlow
 		.map { channel ->
-			val index = channelList.indexOf(channel.id)
-			if (index >= channelList.size() - 1) null else channelList[index + 1]
+			channelList.getAdjacentChannel(channel.id, 1)
 		}
 		.asLiveData(viewModelScope.coroutineContext)
 

@@ -23,6 +23,24 @@ class SettingsRepository(context: Context) {
 	val pictureInPictureOnBack: Boolean
 		get() = preferences.getBoolean(context.getString(R.string.pref_key_pip_on_back), false)
 
+	val tvMode: Boolean
+		get() = preferences.getBoolean(context.getString(R.string.pref_key_tv_mode), false)
+
+	var lastPlayedChannelId: String?
+		get() = preferences.getString(
+			context.getString(R.string.pref_key_last_played_channel),
+			null
+		)
+		set(channelId) {
+			preferences.edit {
+				if (channelId == null) {
+					remove(context.getString(R.string.pref_key_last_played_channel))
+				} else {
+					putString(context.getString(R.string.pref_key_last_played_channel), channelId)
+				}
+			}
+		}
+
 	val unmeteredNetworkStreamQuality: StreamQualityBucket
 		get() = preferences.getString(
 			context.getString(R.string.pref_key_stream_quality_over_unmetered_network),

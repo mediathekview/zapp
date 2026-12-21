@@ -17,5 +17,7 @@
 	<string name="pref_key_download_to_sd_card">pref_key_download_to_sd_card</string>
 	<string name="pref_key_start_tab">pref_key_start_tab</string>
 	<string name="pref_key_delete_started_shows">pref_key_delete_started_shows</string>
+	<string name="pref_key_tv_mode">pref_key_tv_mode</string>
+	<string name="pref_key_last_played_channel">pref_key_last_played_channel</string>
 
 </resources>

@@ -1,6 +1,7 @@
 package de.christinecoenen.code.zapp.app.main
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -37,9 +38,11 @@ import androidx.preference.PreferenceManager
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.search.SearchView
 import de.christinecoenen.code.zapp.R
+import de.christinecoenen.code.zapp.app.livestream.ui.detail.ChannelPlayerActivity
 import de.christinecoenen.code.zapp.app.search.SearchViewModel
 import de.christinecoenen.code.zapp.app.search.SearchViewModel.SeachState
 import de.christinecoenen.code.zapp.app.settings.repository.SettingsRepository
+import de.christinecoenen.code.zapp.repositories.ChannelRepository
 import de.christinecoenen.code.zapp.databinding.ActivityMainBinding
 import de.christinecoenen.code.zapp.utils.system.IntentHelper
 import de.christinecoenen.code.zapp.utils.system.LifecycleOwnerHelper.launchOnCreated
@@ -56,6 +59,7 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 	private val binding get() = _binding!!
 
 	private val settingsRepository: SettingsRepository by inject()
+	private val channelRepository: ChannelRepository by inject()
 
 	private val searchViewModel: SearchViewModel by viewModel()
 
@@ -207,6 +211,9 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 		}
 
 		requestPermissions()
+		if (savedInstanceState == null) {
+			openLastPlayedChannelIfEnabled()
+		}
 
 		binding.appBar.applyHorizontalInsetsAsPadding()
 		binding.navHostFragment.applyHorizontalInsetsAsPadding()
@@ -218,6 +225,24 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 			}
 			insets
 		}
+	}
+
+	override fun onNewIntent(intent: Intent) {
+		super.onNewIntent(intent)
+		setIntent(intent)
+		if (intent.action == Intent.ACTION_MAIN) {
+			openLastPlayedChannelIfEnabled()
+		}
+	}
+
+	private fun openLastPlayedChannelIfEnabled() {
+		if (!settingsRepository.tvMode) {
+			return
+		}
+
+		val channelId = settingsRepository.lastPlayedChannelId ?: return
+		val channel = channelRepository.getChannelList()[channelId] ?: return
+		startActivity(ChannelPlayerActivity.getStartIntent(this, channel.id))
 	}
 
 	private fun setSearchViewQueryAndFocus(query: String) {

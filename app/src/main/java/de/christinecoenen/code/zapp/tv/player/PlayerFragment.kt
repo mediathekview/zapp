@@ -10,6 +10,8 @@ import androidx.leanback.widget.PlaybackControlsRow
 import androidx.media3.ui.leanback.LeanbackPlayerAdapter
 import de.christinecoenen.code.zapp.app.player.Player
 import de.christinecoenen.code.zapp.app.player.VideoInfo
+import de.christinecoenen.code.zapp.app.settings.repository.SettingsRepository
+import de.christinecoenen.code.zapp.models.channels.ChannelModel
 import de.christinecoenen.code.zapp.tv.error.ErrorActivity
 import de.christinecoenen.code.zapp.utils.system.LifecycleOwnerHelper.launchOnCreated
 import org.koin.android.ext.android.inject
@@ -19,6 +21,7 @@ class PlayerFragment : VideoSupportFragment() {
 	private lateinit var transportControlGlue: PlaybackTransportControlGlue<LeanbackPlayerAdapter>
 
 	private val player: Player by inject()
+	private val settingsRepository: SettingsRepository by inject()
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -26,6 +29,9 @@ class PlayerFragment : VideoSupportFragment() {
 		val videoInfo =
 			activity?.intent?.getSerializableExtra(PlayerActivity.EXTRA_VIDEO_INFO) as VideoInfo?
 				?: throw IllegalArgumentException("videoInfo extra has to be set")
+		activity?.intent?.getStringExtra(PlayerActivity.EXTRA_CHANNEL_ID)?.let {
+			settingsRepository.lastPlayedChannelId = it
+		}
 
 		val glueHost = VideoSupportFragmentGlueHost(this@PlayerFragment)
 
@@ -68,6 +74,15 @@ class PlayerFragment : VideoSupportFragment() {
 	override fun onDestroy() {
 		player.destroy()
 		super.onDestroy()
+	}
+
+	fun playChannel(channel: ChannelModel) {
+		transportControlGlue.title = channel.name
+		transportControlGlue.subtitle = channel.subtitle
+		launchOnCreated {
+			player.load(VideoInfo.fromChannel(channel))
+			player.resume()
+		}
 	}
 
 	private fun onError(@StringRes messageResId: Int) {
